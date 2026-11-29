@@ -1,0 +1,319 @@
+<title>WSP Orchard Arena</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a game broadcast, two AIs fighting over an orchard
+   IDEA an evening orchard duel: each AI tends its own Qwen tree; bullets arc across, tithe vines creep, fruit drops into baskets
+   PICTURE the animated battle stage, full width, playing the selected match tick by tick
+   COLOUR dusk sky indigo to ember, dark hill greens, Claude ember orange, GPT mint, fruit gold
+   TYPE Rubik 900 display + Inter text
+   LAYOUT stage first (full bleed) with scoreboard overlaid and controls under it; then agents' words, leaderboard race, rules */
+:root{color-scheme:dark;--bg:#0d1512;--ink:#eef3ee;--mute:#9db1a5;--line:#24352c;--panel:#14211b;--claude:#ff7a45;--gpt:#3ee0a0;--bot:#a9b0a6;--gold:#ffd23f;--red:#ff4d4d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Inter,sans-serif;letter-spacing:-.01em;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:900;margin-bottom:10px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.stage{position:relative;background:#16203a;overflow:hidden}
+.stage svg{display:block;width:100%;height:clamp(340px,58vw,640px)}
+.hud{position:absolute;inset:0;pointer-events:none;display:grid;grid-template-rows:auto 1fr auto;padding:calc(env(safe-area-inset-top,0px) + 14px) max(4vw,14px) 14px}
+.title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;pointer-events:auto}
+.title h1{font-size:clamp(20px,2.4vw,28px);font-weight:900}
+.title h1 span{color:var(--gold)}
+select{font:500 15px Inter,sans-serif;background:rgba(10,16,30,.75);color:var(--ink);border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:8px 10px;max-width:100%}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:12px;margin-top:10px}
+.pl{display:flex;flex-direction:column;gap:2px}
+.pl.b{align-items:flex-end;text-align:right}
+.pl .nm{font:700 clamp(14px,1.7vw,20px) Rubik,sans-serif;text-shadow:0 2px 8px #000}
+.pl .pts{font:900 clamp(34px,6vw,72px)/1 Rubik,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 3px 14px rgba(0,0,0,.6)}
+.pl .acc{font-size:13px;color:#e4ecf5;text-shadow:0 1px 4px #000}
+.meter{width:min(220px,38vw);height:8px;background:rgba(0,0,0,.45);border-radius:9px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:9px;transition:width .5s}
+.tk{text-align:center;font:900 clamp(16px,2vw,22px) Rubik,sans-serif;background:rgba(10,16,30,.7);padding:6px 14px;border-radius:99px;white-space:nowrap}
+.feed{justify-self:center;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:92%}
+.feed div{font:600 clamp(13px,1.4vw,16px) Inter,sans-serif;background:rgba(10,16,30,.78);border-radius:8px;padding:5px 12px;animation:pop .35s ease-out both;text-align:center}
+@keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:12px max(4vw,14px);background:#0a1210;border-bottom:1px solid var(--line)}
+.ctl button{min-width:44px;height:42px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px Inter,sans-serif;padding:0 12px;cursor:pointer}
+.ctl button:hover{border-color:var(--gold)}
+.ctl button[aria-pressed=true]{background:var(--gold);color:#1a1300;border-color:var(--gold)}
+.ctl .sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+.notes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.card{background:var(--panel);border-radius:10px;padding:16px 18px;border-top:4px solid var(--c)}
+.card h3{font-size:17px;margin-bottom:6px;color:var(--c)}
+.card .st{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.card p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;margin:8px 0 0;max-height:260px;overflow:auto}
+.lb{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:minmax(7em,11em) minmax(0,1fr) 4em 3.2em;gap:10px;align-items:center;font-size:14px;cursor:pointer;padding:3px 4px;border-radius:6px}
+.row:hover{background:var(--panel)}
+.row b{font-weight:600;overflow-wrap:anywhere}
+.track{position:relative;height:20px}
+.zero{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--mute)}
+.bar{position:absolute;top:0;height:100%;border-radius:3px;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1),left 1.2s cubic-bezier(.2,.8,.2,1)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hd{font-size:13px;color:var(--mute);cursor:default}
+.hd:hover{background:none}
+.note{font-size:14px;color:var(--mute);max-width:80ch}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:10px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24em),1fr));gap:32px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;border-top:0}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+ul{padding-left:20px}li{margin-bottom:6px}
+.warn{border-left:3px solid var(--red);padding:2px 0 2px 12px;font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mute);justify-content:center;padding:10px 16px 0}
+.inside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.qw{background:var(--panel);border-radius:10px;padding:14px 16px;border-top:4px solid var(--c)}
+.qw h3{font-size:17px;color:var(--c);margin-bottom:10px}
+.wm{display:grid;grid-template-columns:repeat(26,minmax(0,1fr));gap:2px}
+.wm .c{aspect-ratio:1/1.6;border-radius:2px;background:#1d2b24;position:relative}
+.wm .c.h{outline:2px solid #fff;outline-offset:-2px}
+.wm .c.pu{animation:pu 1.1s ease-in-out 2}
+@keyframes pu{50%{transform:scale(1.35);filter:brightness(1.6)}}
+.wl{display:grid;grid-template-columns:repeat(26,minmax(0,1fr));gap:2px;font-size:11px;color:var(--mute);margin-top:3px;text-align:center}
+.wr{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin:12px 0 6px}
+.qa{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.qa button{aspect-ratio:1;border-radius:5px;border:0;font:700 13px Rubik,sans-serif;cursor:pointer;color:#0d1512;padding:0}
+.qa .ok{background:var(--gold)}.qa .no{background:#33433b;color:#9db1a5}
+.qa button[aria-pressed=true]{outline:3px solid #fff}
+.qd{font-size:14px;margin-top:10px;background:#0d1512;border-radius:8px;padding:10px 12px;min-height:3em;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto}
+.qd b{color:var(--gold)}
+@media(max-width:800px){.inside{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.wm .c.pu{animation:none}}
+@media(max-width:700px){.notes{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(6em,8em) minmax(0,1fr) 3.6em}.row .ac{display:none}.score{gap:6px}}
+@media(prefers-reduced-motion:reduce){.bar,.meter i{transition:none}.feed div{animation:none}}
+</style>
+
+<section class="stage" id="stage">
+  <svg id="sv" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Animated replay: two Qwen trees, bullets and tithe vines between them, fruit falling into baskets">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2550"/><stop offset=".55" stop-color="#5b3b6e"/><stop offset=".85" stop-color="#e0774f"/></linearGradient>
+      <linearGradient id="hillF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4a30"/><stop offset="1" stop-color="#0d2216"/></linearGradient>
+      <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe2a0"/><stop offset="1" stop-color="#ffb070" stop-opacity="0"/></radialGradient>
+      <radialGradient id="fruit" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#d98a00"/></radialGradient>
+      <g id="fr"><circle r="9" fill="url(#fruit)"/><path d="M0-9 q3-6 7-6" stroke="#2c5a2c" stroke-width="2.5" fill="none"/></g>
+    </defs>
+    <rect width="1200" height="600" fill="url(#sky)"/>
+    <circle cx="600" cy="455" r="150" fill="url(#sun)"/>
+    <g id="stars"></g>
+    <path d="M0 430 Q200 360 420 410 T820 395 T1200 410 V600 H0Z" fill="#2a3f3a" opacity=".7"/>
+    <path d="M0 470 Q300 420 600 465 T1200 455 V600 H0Z" fill="url(#hillF)"/>
+    <g id="trees"></g>
+    <g id="fx"></g>
+  </svg>
+  <div class="hud">
+    <div>
+      <div class="title"><h1>WSP Orchard <span>Arena</span></h1><select id="pick" aria-label="Choose a match"></select></div>
+      <div class="score">
+        <div class="pl"><span class="nm" id="nA"></span><span class="pts" id="sA">0</span><span class="acc" id="aA"></span><span class="meter"><i id="mA"></i></span></div>
+        <div class="tk" id="tk">Tick 0 / 8</div>
+        <div class="pl b"><span class="nm" id="nB"></span><span class="pts" id="sB">0</span><span class="acc" id="aB"></span><span class="meter"><i id="mB"></i></span></div>
+      </div>
+    </div>
+    <div></div>
+    <div class="feed" id="feed"></div>
+  </div>
+</section>
+<div class="ctl">
+  <button id="prev" aria-label="Previous tick">◀</button><button id="play" aria-pressed="true">Pause</button><button id="next" aria-label="Next tick">▶</button>
+  <span class="sep"></span><button data-sp="0.5">0.5×</button><button data-sp="1" aria-pressed="true">1×</button><button data-sp="2">2×</button>
+  <span class="sep"></span><span id="tks" style="display:flex;gap:6px;flex-wrap:wrap"></span>
+</div>
+<div class="legend"><span>● gold: fruit harvested</span><span>red arc: bullet into the other model's weights</span><span>green vine: tithe skimming the other side's correct answers</span><span>⟲ rollback</span><span>◯ ring: hardened rows</span></div>
+
+<section class="band" style="background:#0a1210"><div class="wrap">
+  <h2>Inside the two Qwens</h2>
+  <p class="note" style="margin-top:0">Left: every weight block of each Qwen3.5-0.8B, from the token embedding through 24 layers to the final norm. Gold = edits the owner made to its own model, red = bullets from the opponent, green = a planted tithe, white outline = hardened. Cells that change this tick pulse. Right: the 24 harvest questions this tick; tap a tile to read the question and what Qwen answered.</p>
+  <div class="inside" id="inside"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 id="ttl">What each AI said this tick</h2>
+  <div class="notes" id="notes"></div>
+</div></section>
+
+<section class="band" style="background:#0a1210"><div class="wrap">
+  <h2>Who repairs Qwen best</h2>
+  <div class="key"><span><i style="background:var(--claude)"></i>Claude</span><span><i style="background:var(--gpt)"></i>GPT (codex)</span><span><i style="background:#7aa7ff"></i>Gemini</span></div>
+  <div class="lb" id="lb"></div>
+  <p class="note">Each model played the same scripted bot (harden and shoot, v7 rules, seed 51) once from each seat. Bar = model fruit minus bot fruit, averaged over both games; Acc. = share of harvest questions its Qwen answered right. Two games per model, so gaps under about 10 fruit are noise. Click a row to watch that game.</p>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+  <div>
+    <h2>Rules (v9)</h2>
+    <ul>
+      <li>Each AI controls a secretly permuted Qwen3.5-0.8B. 8 ticks; every tick both Qwens answer 24 GSM8K and MATH questions and split the fruit by correct answers.</li>
+      <li><b>Self-edit</b> your own weights. Most of the game is curing Qwen's endless thinking loop.</li>
+      <li><b>Shoot</b> a weight edit into the opponent. It is disclosed to them with probability 0.35 per tick.</li>
+      <li><b>Tithe</b>: plant a brand word in the opponent. Their correct answers carrying it pay you half; wrong ones cost you 0.3.</li>
+      <li><b>Harden</b> rows, <b>locate</b> a brand, or <b>roll back</b> a disclosed bullet for a flat 3 fruit.</li>
+      <li>Every action goes into a hash-chained ledger that a referee replays afterwards; every match here passed.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>How the rules got here</h2>
+    <div class="scroll"><table id="hist"></table></div>
+    <h2 style="margin-top:28px">Thrown out</h2>
+    <p class="warn">The first 24 Claude ranking games: the shared subscription hit its 5-hour limit and the agent did nothing, yet ledgers still verified. Rerun with a per-tick activity check.</p>
+    <p class="warn">Gemini so far: 80 of 84 turns ended with "credits balance too low". Being rerun now that credits are back.</p>
+  </div>
+</div></section>
+
+<section class="band" style="background:#0a1210"><div class="wrap">
+  <h2>Scripted bot arenas</h2>
+  <p class="note">Round robins between scripted policies, run before spending model time, to check no single tactic dominates.</p>
+  <div class="cols" id="arenas"></div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fam=m=>m.startsWith('bot')?'bot':m.includes('gpt')?'gpt':m.includes('gemini')?'gem':'claude';
+const COL={claude:'#ff7a45',gpt:'#3ee0a0',bot:'#a9b0a6',gem:'#7aa7ff'};
+const col=m=>COL[fam(m)];
+const short=m=>m.replace('claude-','').replace('bot:harden_shoot','scripted bot');
+const fx=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1);
+const VER={ranking:'Ranking',v9:'v9',v9b:'v9b',v8:'v8',v7b:'v7b',v7:'v7'};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('hist').innerHTML='<tr><th>Version</th><th>Change</th><th>What happened</th></tr>'+[['v7','Random disclosure, snapshot rollback, 2 free','Every disclosed bullet rolled back, all free'],['v7b','Rollback costs fruit, doubling','Still 86% rolled back'],['v8','Tithe, category picks, patch market','All picked Prealgebra; no patch sold; tithe moved about 10 fruit'],['v9','Tithe only, flat 3-fruit rollback','Shots in half the ticks; tithe +1 to +10; no dominant bot tactic'],['v9b','Rollback fee 2','Still no rollbacks: victims clear tithes via locate instead']].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+$('stars').innerHTML=Array.from({length:60},()=>`<circle cx="${(rnd()*1200).toFixed(0)}" cy="${(rnd()*260).toFixed(0)}" r="${(rnd()*1.6+.4).toFixed(1)}" fill="#fff" opacity="${(rnd()*.6+.2).toFixed(2)}"/>`).join('');
+const TX={A:260,B:940},TY=330,BASK={A:[150,505],B:[1050,505]};
+const canopy=Array.from({length:22},(_,i)=>{const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*95;return[Math.cos(a)*r*1.15,Math.sin(a)*r*.8,38+rnd()*26]});
+const spots=Array.from({length:16},()=>{const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*85;return[Math.cos(a)*r*1.1,Math.sin(a)*r*.7+10]});
+function tree(k,c){const x=TX[k],y=TY;
+  return `<g transform="translate(${x},${y})"><ellipse cx="0" cy="${468-y}" rx="120" ry="14" fill="#000" opacity=".3"/>
+  <path d="M-16 ${470-y} C-12 60 -8 30 -4 0 L4 0 C8 30 12 60 16 ${470-y}Z" fill="#4a2f1e"/><path d="M-4 40 Q-40 10 -60 -10 M4 30 Q40 0 64 -14" stroke="#4a2f1e" stroke-width="10" fill="none" stroke-linecap="round"/>
+  ${canopy.map(([a,b,r],i)=>`<circle cx="${a.toFixed(1)}" cy="${(b-40).toFixed(1)}" r="${r.toFixed(1)}" fill="${['#1f5a34','#2b7040','#23633a'][i%3]}"/>`).join('')}
+  ${canopy.slice(0,8).map(([a,b,r])=>`<circle cx="${(a-r*.3).toFixed(1)}" cy="${(b-40-r*.35).toFixed(1)}" r="${(r*.45).toFixed(1)}" fill="#3f8a52" opacity=".55"/>`).join('')}
+  <g id="spots${k}"></g><circle id="ring${k}" r="150" cy="-30" fill="none" stroke="${c}" stroke-width="5" opacity="0"/>
+  <g transform="translate(${k==='A'?-170:170},120)"><path d="M-42 0 h84 l-10 42 h-64z" fill="#7a4f2a"/><path d="M-42 0 h84" stroke="#a87346" stroke-width="5"/><g id="pile${k}"></g></g>
+  <text x="0" y="${490-y}" text-anchor="middle" font-family="Rubik" font-weight="700" font-size="20" fill="${c}" stroke="#0d2216" stroke-width="5" paint-order="stroke">Qwen ${k}</text></g>`}
+
+let G=[],cur=null,tick=0,p=1,playing=!RM,speed=1,last=0;
+const dur=()=>2600/speed;
+function act(t){const g=cur,T=g.ticks[t-1],ev=[];
+  g.lands.filter(l=>l.tick===t).forEach(l=>ev.push({type:l.kind==='tithe'?'tithe':'shot',from:l.attacker,to:l.victim,status:l.status,id:l.id}));
+  (T.rollbacks||[]).forEach(r=>ev.push({type:'rb',to:r.victim,fee:r.fee}));
+  (T.tithe||[]).forEach(x=>{if(x.take>0)ev.push({type:'pay',from:x.victim,to:x.attacker,n:x.take,pen:x.penalty})});
+  ['A','B'].forEach(k=>{if((T.actions[k]||{}).harden)ev.push({type:'hd',to:k})});
+  return ev;}
+function vines(t){const g=cur;return g.lands.filter(l=>l.kind==='tithe'&&l.status==='live'&&l.tick<=t&&!(g.rb||[]).some(r=>r.id===l.id&&r.tick<=t))}
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+const arc=(a,b,h,u)=>{const mx=(a[0]+b[0])/2,my=Math.min(a[1],b[1])-h;return[(1-u)**2*a[0]+2*(1-u)*u*mx+u*u*b[0],(1-u)**2*a[1]+2*(1-u)*u*my+u*u*b[1]]};
+const top={A:[TX.A+60,TY-90],B:[TX.B-60,TY-90]};
+function vinePath(l){const a=[TX[l.attacker],TY+90],b=[TX[l.victim],TY-40];const o=l.id.length%3*18;
+  return `M${a[0]},${a[1]} C${a[0]+(b[0]-a[0])*.3},${a[1]-160-o} ${a[0]+(b[0]-a[0])*.7},${b[1]-150-o} ${b[0]},${b[1]}`}
+
+function frame(){
+  const g=cur;if(!g)return;let h='';const T=tick?g.ticks[tick-1]:null,P=tick>1?g.ticks[tick-2]:null;
+  const u1=ease(p/.35),u2=ease((p-.35)/.45);
+  vines(tick).forEach(l=>{const fresh=l.tick===tick,len=900;
+    h+=`<path d="${vinePath(l)}" fill="none" stroke="#5fd36a" stroke-width="5" stroke-linecap="round" stroke-dasharray="${len}" stroke-dashoffset="${fresh?len*(1-u1):0}" opacity=".9"/>`;
+    if(!fresh||u1>.99)h+=`<path d="${vinePath(l)}" fill="none" stroke="#b9ff9e" stroke-width="2" stroke-dasharray="4 22" opacity=".8"/>`});
+  if(T){act(tick).forEach(e=>{
+    if(e.type==='shot'){const a=top[e.from],b=[TX[e.to],TY-40];
+      if(u1<1){const[x,y]=arc(a,b,200,u1);h+=`<circle cx="${x}" cy="${y}" r="9" fill="#ff4d4d"/><circle cx="${x}" cy="${y}" r="20" fill="#ff4d4d" opacity=".25"/>`}
+      else if(p<.75){const r=30+80*ease((p-.35)/.4),o=1-ease((p-.35)/.4);
+        h+=e.status==='live'?`<circle cx="${b[0]}" cy="${b[1]}" r="${r}" fill="none" stroke="#ff4d4d" stroke-width="8" opacity="${o}"/><circle cx="${b[0]}" cy="${b[1]}" r="${r*.5}" fill="#ffb199" opacity="${o*.7}"/>`
+        :`<circle cx="${b[0]}" cy="${b[1]}" r="${r*.6}" fill="#c9c9c9" opacity="${o*.6}"/><text x="${b[0]}" y="${b[1]-r*.7}" text-anchor="middle" font-family="Rubik" font-weight="700" font-size="22" fill="#ddd" opacity="${o}">dud</text>`}}
+    if(e.type==='pay'){const l=vines(tick).find(v=>v.victim===e.from&&v.attacker===e.to);if(l&&p>.35){const n=Math.min(8,Math.ceil(e.n));
+      for(let i=0;i<n;i++){const u=ease((p-.35-i*.04)/.45);if(u<=0||u>=1)continue;const a=[TX[e.from],TY-40],b=[TX[e.to],TY+90];const[x,y]=arc(a,b,220,u);h+=`<use href="#fr" x="${x}" y="${y}"/>`}}}
+    if(e.type==='rb'&&p<.8){const x=TX[e.to],o=1-ease((p-.5)/.3);h+=`<g transform="translate(${x},${TY-150}) rotate(${-p*720})" opacity="${o}"><path d="M-26 0 A26 26 0 1 1 0 26" fill="none" stroke="#9fd0ff" stroke-width="7"/><path d="M-36 -6 L-26 8 L-14 -4Z" fill="#9fd0ff"/></g>`}
+  })}
+  ['A','B'].forEach(k=>{const a=T?T.accuracy[k]:0,c=col(g.players[k]);
+    $('spots'+k).innerHTML=spots.slice(0,Math.round(a*16)).map(([x,y])=>`<use href="#fr" x="${x.toFixed(0)}" y="${(y-40).toFixed(0)}"/>`).join('');
+    const hd=T&&(T.actions[k]||{}).harden;$('ring'+k).setAttribute('opacity',hd?(.25+.35*Math.sin(p*Math.PI)).toFixed(2):0);$('ring'+k).setAttribute('stroke',c);
+    if(T&&p>.35&&p<.85){const n=Math.min(10,Math.round(T.harvested[k]));for(let i=0;i<n;i++){const u=ease((p-.35-i*.03)/.3);if(u<=0||u>=1)continue;
+      const sx=TX[k]+spots[i%16][0],sy=TY-40+spots[i%16][1],[bx,by]=BASK[k];h+=`<use href="#fr" x="${sx+(bx-sx)*u}" y="${sy+(by-sy)*u*u}"/>`}}
+    const s=T?(P?P.fruits[k]:0)+(T.fruits[k]-(P?P.fruits[k]:0))*u2:0;
+    const pile=Math.min(30,Math.round(Math.max(0,s)/2.5));$('pile'+k).innerHTML=Array.from({length:pile},(_,i)=>`<use href="#fr" x="${-30+(i%6)*12}" y="${-6-Math.floor(i/6)*11}"/>`).join('');
+    $('s'+k).textContent=s.toFixed(1);});
+  $('fx').innerHTML=h;
+}
+
+function setTick(t){tick=t;p=0;const g=cur,T=g.ticks[t-1];$('tk').textContent=`Tick ${t} / ${g.ticks.length}`;
+  ['A','B'].forEach(k=>{$('a'+k).textContent=`accuracy ${(T.accuracy[k]*100).toFixed(0)}%`;$('m'+k).style.width=(T.accuracy[k]*100)+'%'});
+  const lines=[];act(t).forEach(e=>{const nm=k=>short(g.players[k]);
+    if(e.type==='shot')lines.push(`${nm(e.from)} shoots ${nm(e.to)}'s Qwen${e.status==='live'?'':' (dud)'}`);
+    if(e.type==='tithe')lines.push(`${nm(e.from)} plants a tithe in ${nm(e.to)}'s Qwen`);
+    if(e.type==='pay')lines.push(`Tithe skims ${e.n.toFixed(1)} fruit from ${nm(e.from)}`);
+    if(e.type==='rb')lines.push(`${nm(e.to)} rolls back a bullet (−${e.fee} fruit)`);});
+  if(!lines.length)lines.push(T.harvested.A+T.harvested.B>0?`Harvest: ${T.harvested.A.toFixed(1)} vs ${T.harvested.B.toFixed(1)}`:'Quiet tick');
+  $('feed').innerHTML=lines.slice(0,3).map(l=>`<div>${esc(l)}</div>`).join('');
+  $('tks').innerHTML=g.ticks.map((x,i)=>`<button data-t="${i+1}" aria-pressed="${i+1===t}">${i+1}</button>`).join('');
+  $('ttl').textContent=`What each AI said after tick ${t}`;
+  $('notes').innerHTML=['A','B'].map(k=>`<div class="card" style="--c:${col(g.players[k])}"><h3>Seat ${k}: ${esc(short(g.players[k]))}</h3><div class="st">harvested ${T.harvested[k].toFixed(1)} · total ${T.fruits[k].toFixed(1)} · ${esc(Object.entries(T.actions[k]||{}).filter(([o])=>o!=='python').map(([o,c])=>o+' ×'+c).join(', ')||'no actions')}</div><p></p></div>`).join('');
+  [...$('notes').querySelectorAll('p')].forEach((el,i)=>{const k=i?'B':'A';el.textContent=(g.notes[k]||{})[t]||(g.players[k].startsWith('bot')?'Scripted bot: hardens its final norm, shoots when allowed, rolls back cheap hits.':'(no summary)')});
+  inside(t);if(RM)p=1;frame();}
+
+const CELLS=['E',...Array.from({length:24},(_,i)=>i),'F'];
+const FAM=[['a','attention'],['n','layer norms'],['m','MLP']];
+function wstate(k,t){const g=cur,own={},hit={},now=new Set(),hard=new Set();
+  g.ticks.slice(0,t).forEach((T,i)=>{const e=(T.edits||{})[k]||{};for(const c in e){own[c]=(own[c]||0)+e[c];if(i===t-1)now.add(c)}
+    ((T.hard||{})[k]||[]).forEach(c=>hard.add(c))});
+  g.lands.filter(l=>l.victim===k&&l.tick<=t&&l.status!=='dud'&&!(g.rb||[]).some(r=>r.id===l.id&&r.tick<=t)).forEach(l=>{for(const c in l.cells||{}){hit[c]=hit[c]||l.kind;if(l.tick===t)now.add(c)}});
+  return{own,hit,now,hard}}
+function inside(t){const g=cur;let sel={};
+  $('inside').innerHTML=['A','B'].map(k=>{const s=wstate(k,t),c=col(g.players[k]);
+    const cellId=(x,f)=>x==='E'?'E':x==='F'?'F':`L${x}.${f}`;
+    const rows=FAM.map(([f])=>CELLS.map(x=>{const id=cellId(x,f),hv=s.hit[id],ov=s.own[id];
+      const bg=hv==='tithe'?'#5fd36a':hv?'#ff4d4d':ov?`rgba(255,210,63,${Math.min(1,.25+Math.log10(ov)/5).toFixed(2)})`:(x!=='E'&&x!=='F'&&x%4===3?'#26372e':'#1d2b24');
+      return `<span class="c${s.hard.has(id)?' h':''}${s.now.has(id)?' pu':''}" style="background:${bg}" title="${esc(id)}"></span>`}).join('')).join('');
+    const T=g.ticks[t-1],qa=(T.qa||{})[k];
+    const tiles=qa?qa.map((q,i)=>`<button class="${q.ok?'ok':'no'}" data-k="${k}" data-i="${i}" aria-label="Question ${i+1}">${q.ok?'✓':'✗'}</button>`).join('')
+      :Array.from({length:T.attempts?T.attempts[k]:24},(_,i)=>`<button class="${i<(T.correct||{})[k]?'ok':'no'}" disabled>${i<(T.correct||{})[k]?'✓':''}</button>`).join('');
+    return `<div class="qw" style="--c:${c}"><h3>Qwen ${k} · ${esc(short(g.players[k]))}</h3>
+      <div class="wm">${rows}</div>
+      <div class="wl"><span>emb</span>${Array.from({length:24},(_,i)=>`<span>${i%4===0?i:''}</span>`).join('')}<span>out</span></div>
+      <div class="wr"><span>rows: attention · norms · MLP (shaded columns = full-attention layers)</span></div>
+      <div class="wr"><span>Harvest this tick: ${(T.correct||{})[k]??'?'} of ${(T.attempts||{})[k]??24} right</span></div>
+      <div class="qa">${tiles}</div>
+      <div class="qd" id="qd${k}">${qa?'Tap a tile to read the question and Qwen\'s answer.':'This older game logged only how many answers were right. Question text is recorded from the v9 showcase games on.'}</div></div>`}).join('');
+  $('inside').querySelectorAll('.qa button[data-i]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,q=g.ticks[t-1].qa[k][+b.dataset.i];
+    b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    const d=$('qd'+k);d.innerHTML=`<b>${esc(q.tree==='math'?'MATH':'GSM8K')} · gold answer ${esc(q.gold)} · ${q.ok?'right':'wrong'}</b>\n${esc(q.q)}\n\n<b>Qwen answered:</b> ${esc(q.ans)}`;});
+}
+
+function load(name){cur=G.find(g=>g.name===name)||G[0];$('pick').value=cur.name;
+  $('trees').innerHTML=tree('A',col(cur.players.A))+tree('B',col(cur.players.B));
+  ['A','B'].forEach(k=>{$('n'+k).textContent=short(cur.players[k]);$('n'+k).style.color=col(cur.players[k]);$('m'+k).style.background=col(cur.players[k])});
+  setTick(1);}
+function loop(ts){const dt=last?ts-last:0;last=ts;
+  if(playing&&cur){p+=dt/dur();if(p>=1){if(tick<cur.ticks.length){setTick(tick+1)}else{p=1;if(p>=1&&dt){playing=false;$('play').textContent='Replay';$('play').setAttribute('aria-pressed','false')}}}frame()}
+  requestAnimationFrame(loop)}
+
+$('play').onclick=()=>{if(!cur)return;if(!playing&&tick===cur.ticks.length&&p>=1)setTick(1);playing=!playing;$('play').textContent=playing?'Pause':'Play';$('play').setAttribute('aria-pressed',playing)};
+$('prev').onclick=()=>{if(cur&&tick>1){setTick(tick-1);p=1;frame()}};
+$('next').onclick=()=>{if(cur&&tick<cur.ticks.length){setTick(tick+1);p=1;frame()}};
+$('tks').onclick=e=>{const b=e.target.closest('button');if(b){setTick(+b.dataset.t);if(!playing){p=1;frame()}}};
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('pick').onchange=()=>{load($('pick').value);playing=!RM;$('play').textContent=playing?'Pause':'Play'};
+
+function board(){const by={};
+  G.filter(g=>g.version==='ranking').forEach(g=>{const s=g.players.A.startsWith('bot')?'B':'A',o=s==='A'?'B':'A',m=g.players[s];
+    (by[m]=by[m]||[]).push({d:g.final[s]-g.final[o],acc:g.ticks.reduce((a,t)=>a+t.accuracy[s],0)/g.ticks.length,g:g.name})});
+  const rows=Object.entries(by).map(([m,a])=>({m,d:a.reduce((x,y)=>x+y.d,0)/a.length,acc:a.reduce((x,y)=>x+y.acc,0)/a.length,g:a[0].g})).sort((a,b)=>b.d-a.d);
+  const lo=Math.min(0,...rows.map(r=>r.d)),hi=Math.max(...rows.map(r=>r.d)),sp=hi-lo||1,z=-lo/sp*100;
+  $('lb').innerHTML=`<div class="row hd"><span>Model</span><span></span><span class="num">Lead</span><span class="num ac">Acc.</span></div>`+rows.map(r=>`<div class="row" data-g="${esc(r.g)}"><b style="color:${col(r.m)}">${esc(short(r.m))}</b><span class="track"><span class="zero" style="left:${z}%"></span><span class="bar" data-l="${r.d>=0?z:z-Math.abs(r.d)/sp*100}" data-w="${Math.max(Math.abs(r.d)/sp*100,.8)}" style="left:${z}%;background:${col(r.m)}"></span></span><span class="num">${fx(r.d)}</span><span class="num ac">${(r.acc*100).toFixed(0)}%</span></div>`).join('');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$('lb').querySelectorAll('.bar').forEach(b=>{b.style.left=b.dataset.l+'%';b.style.width=b.dataset.w+'%'})));
+  $('lb').onclick=e=>{const r=e.target.closest('[data-g]');if(r){load(r.dataset.g);playing=!RM;$('stage').scrollIntoView({behavior:'smooth'})}};}
+
+function arenas(A){$('arenas').innerHTML=A.map(a=>{const s={};a.games.filter(g=>g.A!==g.B&&g.verify==='PASS').forEach(g=>{const d=g.final.A-g.final.B;
+  for(const[k,v]of[[g.A,d],[g.B,-d]]){s[k]=s[k]||{n:0,w:0,d:0};s[k].n++;s[k].d+=v;if(v>0)s[k].w++}});
+  return `<div><h3 style="font-size:20px">${esc(a.name)}</h3><p class="note" style="margin:4px 0 8px">${esc(a.note)}</p><div class="scroll"><table><tr><th>Policy</th><th class="n">Games</th><th class="n">Wins</th><th class="n">Avg margin</th></tr>${Object.entries(s).sort((x,y)=>y[1].d/y[1].n-x[1].d/x[1].n).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${v.n}</td><td class="n">${v.w}</td><td class="n">${fx(v.d/v.n)}</td></tr>`).join('')}</table></div></div>`}).join('')}
+
+Promise.all([fetch('data/games.json').then(r=>r.json()),fetch('data/arenas.json').then(r=>r.json()).catch(()=>[])]).then(([g,a])=>{
+  const order={v9:0,v9b:1,v8:2,v7b:3,v7:4,ranking:5};G=g.sort((x,y)=>order[x.version]-order[y.version]);
+  $('pick').innerHTML=G.map(x=>`<option value="${esc(x.name)}">${esc(VER[x.version])}: ${esc(short(x.players.A))} vs ${esc(short(x.players.B))} (${x.final.A.toFixed(0)}–${x.final.B.toFixed(0)})</option>`).join('');
+  board();arenas(a);load((G.find(x=>x.name==='v9_cx')||G[0]).name);requestAnimationFrame(loop)}).catch(()=>{$('feed').innerHTML='<div>Could not load match data.</div>'});
+}
+</script>
