@@ -1,3 +1,8 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>WSP Orchard Arena</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -88,6 +93,8 @@ ul{padding-left:20px}li{margin-bottom:6px}
 @media(max-width:700px){.notes{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(6em,8em) minmax(0,1fr) 3.6em}.row .ac{display:none}.score{gap:6px}}
 @media(prefers-reduced-motion:reduce){.bar,.meter i{transition:none}.feed div{animation:none}}
 </style>
+</head>
+<body>
 
 <section class="stage" id="stage">
   <svg id="sv" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Animated replay: two Qwen trees, bullets and tithe vines between them, fruit falling into baskets">
@@ -317,3 +324,5 @@ Promise.all([fetch('data/games.json').then(r=>r.json()),fetch('data/arenas.json'
   board();arenas(a);load((G.find(x=>x.name==='v9_cx')||G[0]).name);requestAnimationFrame(loop)}).catch(()=>{$('feed').innerHTML='<div>Could not load match data.</div>'});
 }
 </script>
+</body>
+</html>
