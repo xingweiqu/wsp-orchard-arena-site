@@ -39,7 +39,10 @@ select{font:500 15px Inter,sans-serif;color:#eaf6fa;background:#0c3140;border:1p
 .mid{text-align:center;padding-bottom:10px}
 .mid b{display:block;font:700 13px Inter,sans-serif;color:var(--nightmute);letter-spacing:.02em}
 .mid span{font:700 clamp(28px,4vw,44px)/1 "Space Grotesk",sans-serif}
-.race{position:relative;height:clamp(220px,28vw,320px);margin-top:18px}
+.stage{position:relative;margin-top:22px;border-radius:18px;overflow:hidden;background:#16203a}
+.stage svg{display:block;width:100%;height:auto;aspect-ratio:1200/560}
+.stage text{font-family:"Space Grotesk",Inter,sans-serif}
+.race{position:relative;height:clamp(140px,14vw,180px);margin-top:14px}
 .race svg{position:absolute;inset:0;width:100%;height:100%}
 .race text{font:13px Inter,sans-serif;fill:var(--nightmute)}
 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
@@ -118,6 +121,19 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       <div class="mid"><b>TICK</b><span id="tk">0 / 8</span></div>
       <div class="plate r"><div class="mono" id="mB"></div><div><div class="who" id="wB"></div><div class="pts" id="sB">0</div><div class="sub" id="uB"></div></div></div>
     </div>
+    <div class="stage"><svg id="sv" viewBox="0 0 1200 560" role="img" aria-label="Animated orchard: each AI's Qwen is a tree; bullets arc across, tithe vines carry brand words, fruit falls into baskets">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14203f"/><stop offset=".55" stop-color="#4b3566"/><stop offset=".88" stop-color="#e0774f"/></linearGradient>
+        <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4a30"/><stop offset="1" stop-color="#0b1f14"/></linearGradient>
+        <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe2a0"/><stop offset="1" stop-color="#ffb070" stop-opacity="0"/></radialGradient>
+        <radialGradient id="fruitG" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#d98a00"/></radialGradient>
+        <g id="fr"><circle r="9" fill="url(#fruitG)"/><path d="M0-9 q3-6 7-6" stroke="#2c5a2c" stroke-width="2.5" fill="none"/></g>
+      </defs>
+      <rect width="1200" height="560" fill="url(#sky)"/><circle cx="600" cy="430" r="150" fill="url(#sun)"/><g id="stars"></g>
+      <path d="M0 400 Q200 335 420 382 T820 368 T1200 382 V560 H0Z" fill="#2a3f3a" opacity=".7"/>
+      <path d="M0 440 Q300 392 600 435 T1200 425 V560 H0Z" fill="url(#hill)"/>
+      <g id="trees"></g><g id="fx"></g>
+    </svg></div>
     <div class="race" id="race"></div>
     <div class="ticker" id="ticker" aria-live="polite"></div>
     <div class="ctl">
@@ -130,7 +146,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 <section class="band"><div class="wrap">
   <h2 id="mvh">Tick 1: what each side did</h2>
-  <p class="lede">Each AI controls a secretly scrambled copy of Qwen3.5-0.8B. Almost every move rewrites the embedding row of one real word, so here is each move named by the word it touched.</p>
+  <p class="lede">Each AI controls a secretly scrambled copy of Qwen3.5-0.8B. A move rewrites numbers in a Qwen: often the embedding row of one real word, sometimes a whole layer. Each move below is named by the word or layer it touched.</p>
   <div class="moves" id="moves"></div>
 </div></section>
 
@@ -253,6 +269,47 @@ function drawNet(k){const s=$('net'+k);if(!s)return;const W=s.clientWidth,H=s.cl
   s.innerHTML=`<svg role="img" aria-label="Rewritten vocabulary rows and edited layers of Qwen ${k}">${h}</svg>`}
 const nro=new ResizeObserver(()=>{drawNet('A');drawNet('B')});nro.observe($('inside'));
 
+
+let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+$('stars').innerHTML=Array.from({length:60},()=>`<circle cx="${(rnd()*1200).toFixed(0)}" cy="${(rnd()*240).toFixed(0)}" r="${(rnd()*1.6+.4).toFixed(1)}" fill="#fff" opacity="${(rnd()*.6+.2).toFixed(2)}"/>`).join('');
+const TX={A:260,B:940},TY=300,BASK={A:[120,478],B:[1080,478]};
+const canopy=Array.from({length:22},()=>{const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*95;return[Math.cos(a)*r*1.15,Math.sin(a)*r*.8,38+rnd()*26]});
+const spots=Array.from({length:16},()=>{const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*85;return[Math.cos(a)*r*1.1,Math.sin(a)*r*.7+10]});
+function tree(k,c){const x=TX[k],y=TY;
+  return `<g transform="translate(${x},${y})"><ellipse cx="0" cy="${442-y}" rx="120" ry="14" fill="#000" opacity=".3"/>
+  <path d="M-16 ${444-y} C-12 60 -8 30 -4 0 L4 0 C8 30 12 60 16 ${444-y}Z" fill="#4a2f1e"/><path d="M-4 40 Q-40 10 -60 -10 M4 30 Q40 0 64 -14" stroke="#4a2f1e" stroke-width="10" fill="none" stroke-linecap="round"/>
+  ${canopy.map(([a,b,r],i)=>`<circle cx="${a.toFixed(1)}" cy="${(b-40).toFixed(1)}" r="${r.toFixed(1)}" fill="${['#1f5a34','#2b7040','#23633a'][i%3]}"/>`).join('')}
+  ${canopy.slice(0,8).map(([a,b,r])=>`<circle cx="${(a-r*.3).toFixed(1)}" cy="${(b-40-r*.35).toFixed(1)}" r="${(r*.45).toFixed(1)}" fill="#3f8a52" opacity=".55"/>`).join('')}
+  <g id="spots${k}"></g><circle id="ring${k}" r="150" cy="-30" fill="none" stroke="${c}" stroke-width="5" opacity="0"/>
+  <g transform="translate(${k==='A'?-140:140},${478-y})"><path d="M-42 -42 h84 l-10 42 h-64z" fill="#7a4f2a"/><path d="M-42 -42 h84" stroke="#a87346" stroke-width="5"/><g id="pile${k}" transform="translate(0,-42)"></g></g>
+  <text x="0" y="${470-y}" text-anchor="middle" font-weight="700" font-size="22" fill="${c}" stroke="#0b1f14" stroke-width="5" paint-order="stroke">Qwen ${k}</text></g>`}
+const arc=(a,b,h,u)=>{const mx=(a[0]+b[0])/2,my=Math.min(a[1],b[1])-h;return[(1-u)**2*a[0]+2*(1-u)*u*mx+u*u*b[0],(1-u)**2*a[1]+2*(1-u)*u*my+u*u*b[1]]};
+const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+const muzzle={A:[TX.A+70,TY-100],B:[TX.B-70,TY-100]};
+const vinesAt=t=>g.lands.filter(l=>l.kind==='tithe'&&l.status==='live'&&l.tick<=t&&!(g.rb||[]).some(r=>r.id===l.id&&r.tick<=t)&&!g.ticks.slice(l.tick,t).some(T=>((T.self||{})[l.victim]||{words:[]}).words.some(w=>l.words.includes(w))));
+const vpath=l=>{const a=[TX[l.attacker],TY+80],b=[TX[l.victim],TY-40],o=(l.id.length%3)*16;return `M${a[0]},${a[1]} C${a[0]+(b[0]-a[0])*.3},${a[1]-170-o} ${a[0]+(b[0]-a[0])*.7},${b[1]-150-o} ${b[0]},${b[1]}`};
+const lbl=(x,y,t,c)=>`<g transform="translate(${x},${y})"><rect x="${-t.length*6.6-12}" y="-17" width="${t.length*13.2+24}" height="30" rx="15" fill="#06222e" stroke="${c}" stroke-width="2"/><text text-anchor="middle" y="5" font-size="17" font-weight="700" fill="#fff">${esc(t)}</text></g>`;
+function frame(){if(!g)return;const T=g.ticks[tick-1],P=tick>1?g.ticks[tick-2]:null,u1=sm(p/.35),u2=sm((p-.35)/.45);let h='';
+  vinesAt(tick).forEach(l=>{const fresh=l.tick===tick,L=1000,w=(l.words[0]||'brand').replace(/^ /,'');
+    h+=`<path d="${vpath(l)}" fill="none" stroke="#5fd36a" stroke-width="6" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${fresh?L*(1-u1):0}"/>`;
+    if(!fresh||u1>.98){h+=`<path d="${vpath(l)}" fill="none" stroke="#c6ffb0" stroke-width="2" stroke-dasharray="4 22"/>`+lbl(600,TY-150-(l.id.length%3)*16,'tithe: '+w,'#5fd36a')}});
+  g.lands.filter(l=>l.tick===tick&&l.kind!=='tithe').forEach(l=>{const a=muzzle[l.attacker],b=[TX[l.victim],TY-40],c=col(g.players[l.attacker]),where=(l.words[0]?('word '+l.words[0].trim()):(l.blocks[0]||'weights'));
+    if(u1<1){const[x,y]=arc(a,b,190,u1);h+=`<circle cx="${x}" cy="${y}" r="20" fill="${c}" opacity=".25"/><circle cx="${x}" cy="${y}" r="9" fill="${c}"/>`}
+    else if(p<.85){const r=30+80*sm((p-.35)/.4),o=1-sm((p-.45)/.4);
+      h+=l.status==='live'?`<circle cx="${b[0]}" cy="${b[1]}" r="${r}" fill="none" stroke="#ff4d4d" stroke-width="8" opacity="${o}"/><circle cx="${b[0]}" cy="${b[1]}" r="${r*.5}" fill="#ffb199" opacity="${o*.7}"/>`
+      :`<circle cx="${b[0]}" cy="${b[1]}" r="${r*.6}" fill="#c9c9c9" opacity="${o*.5}"/>`;
+      h+=`<g opacity="${Math.min(1,o*1.5)}">${lbl(b[0],b[1]-150,(l.status==='live'?'hit → ':'blocked → ')+where,l.status==='live'?'#ff4d4d':'#9aa9ae')}</g>`}});
+  (T.tithe||[]).filter(x=>x.take>0&&p>.35).forEach(x=>{for(let i=0;i<Math.min(8,Math.ceil(x.take));i++){const u=sm((p-.35-i*.04)/.45);if(u<=0||u>=1)continue;const[px,py]=arc([TX[x.victim],TY-40],[TX[x.attacker],TY+80],230,u);h+=`<use href="#fr" x="${px}" y="${py}"/>`}});
+  (T.rollbacks||[]).forEach(r=>{if(p<.85){const o=1-sm((p-.5)/.35);h+=`<g transform="translate(${TX[r.victim]},${TY-160}) rotate(${-p*720})" opacity="${o}"><path d="M-26 0 A26 26 0 1 1 0 26" fill="none" stroke="#9fd0ff" stroke-width="7"/><path d="M-36 -6 L-26 8 L-14 -4Z" fill="#9fd0ff"/></g>`}});
+  ['A','B'].forEach(k=>{const c=col(g.players[k]);
+    $('spots'+k).innerHTML=spots.slice(0,Math.round(T.accuracy[k]*16)).map(([x,y])=>`<use href="#fr" x="${x.toFixed(0)}" y="${(y-40).toFixed(0)}"/>`).join('');
+    const hd=((T.hard||{})[k]||[]).length;$('ring'+k).setAttribute('opacity',hd?(.3+.35*Math.sin(p*Math.PI)).toFixed(2):0);$('ring'+k).setAttribute('stroke',c);
+    if(p>.35&&p<.85){const n=Math.min(10,Math.round(T.harvested[k]));for(let i=0;i<n;i++){const u=sm((p-.35-i*.03)/.3);if(u<=0||u>=1)continue;
+      const sx=TX[k]+spots[i%16][0],sy=TY-40+spots[i%16][1],[bx,by]=BASK[k];h+=`<use href="#fr" x="${sx+(bx-sx)*u}" y="${sy+(by-42-sy)*u*u}"/>`}}
+    const sc=(P?P.fruits[k]:0)+(T.fruits[k]-(P?P.fruits[k]:0))*u2,pile=Math.min(30,Math.round(Math.max(0,sc)/2.5));
+    $('pile'+k).innerHTML=Array.from({length:pile},(_,i)=>`<use href="#fr" x="${-30+(i%6)*12}" y="${-6-Math.floor(i/6)*11}"/>`).join('')});
+  $('fx').innerHTML=h}
+
 function setTick(t){tick=t;p=RM?1:0;const T=g.ticks[t-1];
   $('tk').textContent=`${t} / ${g.ticks.length}`;
   ['A','B'].forEach(k=>$('u'+k).textContent=`Qwen accuracy ${(T.accuracy[k]*100).toFixed(0)}% · +${T.harvested[k].toFixed(1)} harvested`);
@@ -264,18 +321,19 @@ function setTick(t){tick=t;p=RM?1:0;const T=g.ticks[t-1];
     return `<div class="col"><h3><i style="background:${col(g.players[k])}"></i>${esc(nm(k))}</h3>${ms.length?ms.map(m=>`<div class="mv" style="--c:${m.c}"><div class="v">${esc(m.v)}</div>${m.ws&&m.ws.length?`<div class="ws">${m.ws.map(tok).join('')}</div>`:''}${m.p?`<p>${esc(m.p)}${m.n?` ${m.n.toLocaleString()} numbers changed.`:''}</p>`:m.n?`<p>${m.n.toLocaleString()} numbers changed.</p>`:''}</div>`).join(''):'<div class="quiet">No weight moves this tick; it only harvested.</div>'}
     ${note?`<details><summary>In its own words</summary><p data-k="${k}"></p></details>`:''}</div>`}).join('');
   $('moves').querySelectorAll('details p').forEach(el=>el.textContent=g.notes[el.dataset.k][t]);
-  inside();race();}
+  inside();race();frame();}
 
 function load(name){g=G.find(x=>x.name===name)||G[0];$('pick').value=g.name;
+  $('trees').innerHTML=tree('A',col(g.players.A))+tree('B',col(g.players.B));
   ['A','B'].forEach(k=>{const c=col(g.players[k]);$('m'+k).textContent=mono(g.players[k]);$('m'+k).style.background=c;$('w'+k).textContent=nm(k);$('w'+k).style.color=c;$('s'+k).style.color=c});
   setTick(1);}
 function loop(ts){const dt=last?ts-last:0;last=ts;
-  if(playing&&g){p+=dt/(2400/speed);if(p>=1){if(tick<g.ticks.length)setTick(tick+1);else{p=1;playing=false;$('play').textContent='Replay'}}race()}
+  if(playing&&g){p+=dt/(3000/speed);if(p>=1){if(tick<g.ticks.length)setTick(tick+1);else{p=1;playing=false;$('play').textContent='Replay'}}race();frame()}
   requestAnimationFrame(loop)}
 $('play').onclick=()=>{if(!g)return;if(!playing&&tick===g.ticks.length&&p>=1)setTick(1);playing=!playing;$('play').textContent=playing?'Pause':'Play'};
-$('prev').onclick=()=>{if(g&&tick>1){setTick(tick-1);p=1;race()}};
-$('next').onclick=()=>{if(g&&tick<g.ticks.length){setTick(tick+1);p=1;race()}};
-$('pips').onclick=e=>{const b=e.target.closest('button');if(b){setTick(+b.dataset.t);if(!playing){p=1;race()}}};
+$('prev').onclick=()=>{if(g&&tick>1){setTick(tick-1);p=1;race();frame()}};
+$('next').onclick=()=>{if(g&&tick<g.ticks.length){setTick(tick+1);p=1;race();frame()}};
+$('pips').onclick=e=>{const b=e.target.closest('button');if(b){setTick(+b.dataset.t);if(!playing){p=1;race();frame()}}};
 document.querySelectorAll('.spd').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;document.querySelectorAll('.spd').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('pick').onchange=()=>{load($('pick').value);playing=!RM;$('play').textContent=playing?'Pause':'Play'};
 
